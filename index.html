@@ -212,6 +212,58 @@
     .footer-social a:focus-visible{outline:2px solid #48448E;outline-offset:2px;}
     .footer-social svg{width:13px;height:13px;fill:#fff;}
     @media(max-width:700px){.site-footer{flex-direction:column;align-items:flex-start;}}
+
+    /* ──────────────── VERSIÓN MÓVIL (celular y tablet vertical) ──────────────── */
+    .lp-current,.lp-chevron,.map-hint{display:none;}
+    @media(max-width:900px){
+      body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;}
+
+      /* Header: logo + título; el indicador activo se ve en la barra "Indicadores" */
+      header{flex-wrap:wrap;gap:10px;padding:8px 12px;}
+      header h1{font-size:12.5px;flex:1;min-width:0;line-height:1.3;}
+      header .divider-v,header .subtitle{display:none;}
+
+      /* Columnas apiladas: Indicadores → mapa → lista y detalle */
+      .main{flex-direction:column;flex:none;overflow:visible;}
+
+      /* Indicadores: barra plegable */
+      .left-panel{width:100%;min-width:0;border-right:none;border-bottom:1px solid var(--border);box-shadow:none;overflow:visible;flex-shrink:0;}
+      .left-panel > :not(.left-panel-title){display:none;}
+      .left-panel.lp-open{max-height:70vh;overflow-y:auto;}
+      .left-panel.lp-open > :not(.left-panel-title){display:block;}
+      .left-panel-title{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:sticky;top:0;z-index:2;background:var(--white);}
+      .lp-current{display:block;flex:1;min-width:0;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:700;color:var(--purple);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .lp-chevron{display:inline-block;font-size:10px;transition:transform 0.2s;}
+      .left-panel.lp-open .lp-chevron{transform:rotate(180deg);}
+      .cat-header{min-height:44px;}
+      .layer-btn-left{padding:11px 14px 11px 26px;font-size:12.5px;}
+
+      /* Mapa: alto según el ancho de la pantalla; leyenda debajo; sin tooltip (el detalle ya muestra el dato) */
+      .map-area{flex:none;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:8px 8px 4px;overflow:visible;}
+      #map-svg{flex:none;width:100%;height:clamp(340px,125vw,600px);}
+      .map-hint{display:block;text-align:center;font-size:10.5px;color:var(--text3);padding:2px 0 6px;}
+      .legend{position:static;max-width:none;width:100%;margin-top:2px;}
+      .zoom-controls{top:12px;right:12px;bottom:auto;}
+      .zoom-btn{width:38px;height:38px;font-size:18px;}
+      .map-tooltip{display:none;}
+
+      /* Lista y filtros */
+      .sidebar{width:100%;border-left:none;border-top:1px solid var(--border);box-shadow:none;overflow:visible;flex-shrink:0;}
+      .list-panel{flex:none;max-height:60vh;}
+      .filter-btn{padding:6px 12px;font-size:12px;}
+      .law-card{padding:10px 12px;}
+      .capa-item{padding:10px 9px;}
+
+      /* Detalle: panel inferior que aparece al elegir un país o una norma */
+      .detail-panel{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:48vh;border-top:3px solid var(--purple);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,0.18);padding:14px 16px calc(14px + env(safe-area-inset-bottom));}
+      .detail-panel:has(> .detail-empty:only-child){display:none;}
+      .detail-close{width:32px;height:32px;font-size:14px;}
+
+      /* Footer */
+      .footer-social{gap:8px;}
+      .footer-social a{width:34px;height:34px;}
+      .footer-social svg{width:16px;height:16px;}
+    }
   
     /* selector Mujeres / Varones / Total y datos TTNB */
     .sel-btns{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 7px;}
@@ -251,6 +303,7 @@
       <div class="tt-value" id="tt-value"></div>
       <div class="tt-sub" id="tt-sub"></div>
     </div>
+    <div class="map-hint">Con un dedo se mueve la página; con dos dedos se mueve y se acerca el mapa.</div>
     <div class="legend" id="legend"></div>
     <div class="zoom-controls">
       <button class="zoom-btn" id="zoom-in" title="Acercar">+</button>
@@ -756,9 +809,31 @@ function getLeyesFiltradas() {
 // ════════════════════════════════════════════════════════════════════════════
 // PANEL IZQUIERDO — ACORDEÓN
 // ════════════════════════════════════════════════════════════════════════════
+// ── Versión móvil ──
+function esMovil() { return window.matchMedia('(max-width:900px)').matches; }
+let ultimoAnchoMapa = 0;
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function togglePanelMovil() {
+  if(!esMovil()) return;
+  const p = document.getElementById('left-panel');
+  p.classList.toggle('lp-open');
+  const t = p.querySelector('.left-panel-title');
+  if(t) t.setAttribute('aria-expanded', p.classList.contains('lp-open') ? 'true' : 'false');
+}
+function cerrarPanelMovil() { document.getElementById('left-panel').classList.remove('lp-open'); }
+// En la capa de legislación, al tocar un país la lista filtrada queda debajo del mapa: se lleva a la persona hasta ahí.
+function irAListaMovil() {
+  if(!esMovil() || capaActiva !== 'legislacion' || filtroPais === 'todos') return;
+  document.getElementById('sidebar-top').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
 function buildLeftPanel() {
   const panel = document.getElementById('left-panel');
-  let html = '<div class="left-panel-title">Indicadores</div>';
+  const abierto = panel.classList.contains('lp-open');
+  const attrsMovil = esMovil() ? ' role="button" tabindex="0" aria-expanded="' + abierto + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();togglePanelMovil();}"' : '';
+  let html = '<div class="left-panel-title" onclick="togglePanelMovil()"' + attrsMovil + '><span>Indicadores</span>' +
+    '<span class="lp-current">' + escHtml(document.getElementById('subtitle-capa').textContent) + '</span>' +
+    '<span class="lp-chevron" aria-hidden="true">&#9660;</span></div>';
   CATEGORIES.forEach(cat => {
     const isOpen = cat.id === catAbierta;
     let capasHtml = '';
@@ -807,6 +882,7 @@ function setCapaFromPanel(layerId, tema) {
   const capaInfo = cat ? cat.capas.find(cp => cp.id === layerId && (cp.tema||null) === tema) : null;
   const subtitle = capaInfo ? capaInfo.nombre : (LAYER_META[layerId]?.label || layerId);
   document.getElementById('subtitle-capa').textContent = subtitle;
+  if(esMovil()) { cerrarPanelMovil(); window.scrollTo({top:0, behavior:'smooth'}); }
   buildLeftPanel();
   updateMapColors();
   renderSidebar();
@@ -819,7 +895,11 @@ function setCapaFromPanel(layerId, tema) {
 // ════════════════════════════════════════════════════════════════════════════
 function initMap(world) {
   const container = document.getElementById('map-area');
-  const W = container.clientWidth, H = container.clientHeight;
+  const svgEl = document.getElementById('map-svg');
+  const movil = esMovil();
+  ultimoAnchoMapa = window.innerWidth;
+  // En móvil el mapa ocupa solo el SVG (la leyenda va debajo); en escritorio se mantiene el cálculo original.
+  const W = movil ? svgEl.clientWidth : container.clientWidth, H = movil ? svgEl.clientHeight : container.clientHeight;
   const allFeatures = topojson.feature(world,world.objects.countries).features;
   const latamFeatures = allFeatures.filter(f => ISO_MAP[+f.id]);
   latamFeatures.forEach(f => {
@@ -864,6 +944,7 @@ function initMap(world) {
     })
     .on('mouseleave', () => document.getElementById('tooltip').classList.remove('visible'))
     .on('click', (event, d) => {
+      setTimeout(irAListaMovil, 0);
       const cod = d.properties.cod;
       const eff = COUNTRY_ALIAS[cod] || cod;
       if(capaActiva === 'legislacion') {
@@ -925,6 +1006,12 @@ function initMap(world) {
       gLabels.selectAll('line').attr('stroke-width', 0.8/k);
     });
   svg.call(zoomBehavior);
+  if(movil) {
+    // Un dedo desplaza la página; dos dedos mueven y acercan el mapa (más los botones + / −).
+    zoomBehavior.filter(event => (!event.ctrlKey || event.type === 'wheel') && !event.button &&
+      !(event.type.startsWith('touch') && event.touches.length < 2));
+    svg.style('touch-action', 'pan-y');
+  }
   document.getElementById('zoom-in').onclick  = () => svg.transition().duration(300).call(zoomBehavior.scaleBy,1.5);
   document.getElementById('zoom-out').onclick = () => svg.transition().duration(300).call(zoomBehavior.scaleBy,1/1.5);
   document.getElementById('zoom-reset').onclick= () => svg.transition().duration(400).call(zoomBehavior.transform,d3.zoomIdentity);
@@ -1492,10 +1579,25 @@ Promise.all([
   console.error(err);
 });
 
+// En móvil el detalle es un panel fijo abajo: se deja ese alto libre al final de la página para que no tape el footer.
+(function() {
+  const panel = document.getElementById('detail-panel');
+  function ajustarEspacioInferior() {
+    const vacio = !!panel.querySelector(':scope > .detail-empty:only-child');
+    document.body.style.paddingBottom = (esMovil() && !vacio) ? panel.offsetHeight + 'px' : '';
+  }
+  new MutationObserver(ajustarEspacioInferior).observe(panel, {childList: true});
+})();
+
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if(worldData) initMap(worldData); }, 200);
+  resizeTimer = setTimeout(() => {
+    if(!worldData) return;
+    // En móvil, mostrar/ocultar la barra del navegador dispara 'resize' solo por el alto: no se vuelve a dibujar el mapa.
+    if(esMovil() && window.innerWidth === ultimoAnchoMapa) return;
+    initMap(worldData);
+  }, 200);
 });
 </script>
 </body>
