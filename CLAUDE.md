@@ -31,6 +31,12 @@ Instrucciones para Claude Code al trabajar en este repositorio.
 6. Abrir el pull request. En la novedad del tablero: `estado: "revision"`, `pr` (link) y `respuesta` (qué cambió).
 7. Cuando se mergee: `estado: "publicada"` y copiar las filas nuevas de `fuentes.json` a la colección `fuentes`.
 
-## "Revisá las fuentes"
+## "Chequeá todas las fuentes ahora"
 
-Abrir las fuentes de `fuentes.json` y comparar el año y los valores publicados con los del mapa. Informar cuáles se pudieron leer y cuáles no. Proponer los cambios en un pull request; no inventar datos de una fuente que no se pudo abrir.
+Se hace solo cuando una persona del equipo lo pide. No programar tareas automáticas.
+
+1. Recorrer todas las filas de `fuentes.json`. Abrir la fuente oficial (API o descarga de datos si existe; si no, la página). Un buscador sirve para encontrar la publicación, no como fuente del dato.
+2. Comparar año y valores con los del mapa, país por país.
+3. Informar una tabla con todas las fuentes: "sin cambios", "hay datos nuevos" (qué cambia, en qué países y con qué link) o "no se pudo abrir" (con el motivo). No completar ni estimar valores.
+4. Actualizar `consultada` solo en las fuentes que se leyeron de verdad, en el tablero (colección `fuentes`) y en `fuentes.json`.
+5. Por cada cambio encontrado, crear una novedad `pendiente` en el tablero. No modificar los datos del mapa hasta que la persona diga cuáles procesar.
