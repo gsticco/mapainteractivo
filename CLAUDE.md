@@ -9,7 +9,7 @@ Instrucciones para Claude Code al trabajar en este repositorio.
 - `legislaciones.json`: leyes, tratados y ratificaciones de convenios OIT (un registro por convenio y país).
 - `fuentes.json`: registro de fuentes (organismo, link, año del dato, fecha de consulta, cobertura).
 - Publicación: Railway toma la rama `main` → https://mapainteractivo-production.up.railway.app/
-- Tablero de datos (artefacto privado de Grow): https://claude.ai/artifact/UaSPchFcTX6wYtSTacMJA1
+- Zona de datos (artefacto de Grow- Género y trabajo): https://claude.ai/artifact/UaSPchFcTX6wYtSTacMJA1. Donde estas instrucciones dicen "tablero", es este artefacto. Su pestaña "Gráficos" muestra el Observatorio de indicadores (https://claude.ai/artifact/KwRLuavpbBi7DUwsPb7bLW), que tiene datos propios, separados de los del mapa.
 
 ## Reglas
 
@@ -39,6 +39,6 @@ Se hace solo cuando una persona del equipo lo pide. No programar tareas automát
 2. Comparar año y valores con los del mapa, país por país.
 3. Informar una tabla con todas las fuentes: "sin cambios", "hay datos nuevos" (qué cambia, en qué países y con qué link) o "no se pudo abrir" (con el motivo). No completar ni estimar valores.
 4. Actualizar `consultada` solo en las fuentes que se leyeron de verdad, en el tablero (colección `fuentes`) y en `fuentes.json`.
+5. Por cada cambio encontrado, crear una novedad `pendiente` en el tablero. No modificar los datos del mapa hasta que la persona diga cuáles procesar.
 
 **Cuando el dato está en un PDF u otro archivo** (también al procesar pendientes): no pedirle a la persona que lo baje. Preguntarle "¿Lo bajo?" indicando nombre, fuente y tamaño aproximado, y con su sí descargarlo y leerlo. Si el sitio bloquea la descarga, probar desde el navegador. Solo si tampoco funciona (por ejemplo, hay un CAPTCHA o pide iniciar sesión), explicar el motivo y pedirle ayuda con ese archivo.
-5. Por cada cambio encontrado, crear una novedad `pendiente` en el tablero. No modificar los datos del mapa hasta que la persona diga cuáles procesar.
