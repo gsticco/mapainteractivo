@@ -39,4 +39,6 @@ Se hace solo cuando una persona del equipo lo pide. No programar tareas automát
 2. Comparar año y valores con los del mapa, país por país.
 3. Informar una tabla con todas las fuentes: "sin cambios", "hay datos nuevos" (qué cambia, en qué países y con qué link) o "no se pudo abrir" (con el motivo). No completar ni estimar valores.
 4. Actualizar `consultada` solo en las fuentes que se leyeron de verdad, en el tablero (colección `fuentes`) y en `fuentes.json`.
+
+**Cuando el dato está en un PDF u otro archivo** (también al procesar pendientes): no pedirle a la persona que lo baje. Preguntarle "¿Lo bajo?" indicando nombre, fuente y tamaño aproximado, y con su sí descargarlo y leerlo. Si el sitio bloquea la descarga, probar desde el navegador. Solo si tampoco funciona (por ejemplo, hay un CAPTCHA o pide iniciar sesión), explicar el motivo y pedirle ayuda con ese archivo.
 5. Por cada cambio encontrado, crear una novedad `pendiente` en el tablero. No modificar los datos del mapa hasta que la persona diga cuáles procesar.
