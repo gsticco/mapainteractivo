@@ -9,7 +9,7 @@ Instrucciones para Claude Code al trabajar en este repositorio.
 - `legislaciones.json`: leyes, tratados y ratificaciones de convenios OIT (un registro por convenio y país).
 - `fuentes.json`: registro de fuentes (organismo, link, año del dato, fecha de consulta, cobertura).
 - Publicación: Railway toma la rama `main` → https://mapainteractivo-production.up.railway.app/
-- Zona de datos (artefacto de Grow- Género y trabajo): https://claude.ai/artifact/UaSPchFcTX6wYtSTacMJA1. Donde estas instrucciones dicen "tablero", es este artefacto. Su pestaña "Gráficos" muestra el Observatorio de indicadores (https://claude.ai/artifact/KwRLuavpbBi7DUwsPb7bLW), que tiene datos propios, separados de los del mapa.
+- Zona de datos (artefacto de Grow- Género y trabajo): https://claude.ai/artifact/UaSPchFcTX6wYtSTacMJA1. Donde estas instrucciones dicen "tablero", es este artefacto. Su pestaña "Gráficos" muestra el Observatorio de indicadores (https://claude.ai/artifact/KwRLuavpbBi7DUwsPb7bLW), que usa una copia de los datos del mapa (ver "Actualizar el observatorio").
 
 ## Reglas
 
@@ -30,6 +30,11 @@ Instrucciones para Claude Code al trabajar en este repositorio.
 5. Si cambian textos de fuente o año en el mapa, actualizarlos en `index.html` (`CATEGORIES` y `LAYER_META`; para el WEF, también `WEF_ECONOMIAS`).
 6. Abrir el pull request. En la novedad del tablero: `estado: "revision"`, `pr` (link) y `respuesta` (qué cambió).
 7. Cuando se mergee: `estado: "publicada"` y copiar las filas nuevas de `fuentes.json` a la colección `fuentes`.
+8. Actualizar el observatorio (abajo).
+
+## Actualizar el observatorio
+
+Después de cada cambio de datos mergeado en `main`, copiar al artefacto del Observatorio (https://claude.ai/artifact/KwRLuavpbBi7DUwsPb7bLW) los archivos `indicadores.json`, `legislaciones.json` y `fuentes.json` tal como están en `origin/main`, más un `origen.json` con la forma `{"copiado":"AAAA-MM-DD","commit":"<hash corto>"}`. No hace falta tocar su `index.html`, salvo que se agregue un indicador nuevo al mapa. Está compartido con toda la organización: el cambio se ve enseguida.
 
 ## "Chequeá todas las fuentes ahora"
 
